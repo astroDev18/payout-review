@@ -614,6 +614,23 @@ type Session struct {
 	RevokedAt pgtype.Timestamptz
 }
 
+type SimAdminAccount struct {
+	CustomerID    string
+	Status        string
+	Flags         []string
+	Notes         json.RawMessage
+	UpdatedAt     time.Time
+	VoidedBonuses []string
+}
+
+type SimAdminRequest struct {
+	IdempotencyKey uuid.UUID
+	CustomerID     string
+	Request        json.RawMessage
+	Response       json.RawMessage
+	ReceivedAt     time.Time
+}
+
 type SimHelpdeskTicket struct {
 	TicketID       string
 	IdempotencyKey uuid.UUID
@@ -639,23 +656,6 @@ type SimKycRequest struct {
 	CustomerID      string
 	Kinds           []string
 	CreatedAt       time.Time
-}
-
-type SimAdminAccount struct {
-	CustomerID    string
-	Status        string
-	Flags         []string
-	Notes         json.RawMessage
-	UpdatedAt     time.Time
-	VoidedBonuses []string
-}
-
-type SimAdminRequest struct {
-	IdempotencyKey uuid.UUID
-	CustomerID     string
-	Request        json.RawMessage
-	Response       json.RawMessage
-	ReceivedAt     time.Time
 }
 
 type SlackOutbox struct {
