@@ -17,4 +17,5 @@ regexes = [
   '''local-demo-provider-secret-not-for-production''',
   '''local-only-(app-)?password''',
   '''test-only-app-password''',
+  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''', # RFC 6238 TOTP test vector, used in a unit test
 ]
