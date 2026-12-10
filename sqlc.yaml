@@ -1,0 +1,52 @@
+# `sqlc generate` turns db/queries/*.sql into typed Go in internal/db, checked against the
+# migrations. `sqlc vet` re-checks every query against a live database in CI.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: db/migrations
+    queries: db/queries
+    # `sqlc vet` prepares every query against a migrated database; `generate` stays offline.
+    database:
+      uri: ${SQLC_DATABASE_URL}
+    analyzer:
+      database: false
+    rules: [sqlc/db-prepare]
+    gen:
+      go:
+        package: db
+        out: internal/db
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+        rename:
+          bonuse: Bonus # sqlc singularizes "bonuses" naively.
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: uuid
+            nullable: true
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+              pointer: true
+          - db_type: timestamptz
+            go_type: time.Time
+          - db_type: pg_catalog.timestamptz
+            go_type: time.Time
+          - db_type: jsonb
+            go_type: encoding/json.RawMessage
+          - column: users.role
+            go_type: payoutreview/internal/domain.Role
+          - column: withdrawal_cases.status
+            go_type: payoutreview/internal/domain.WithdrawalStatus
+          - column: recommendations.outcome
+            go_type: payoutreview/internal/domain.Recommendation
+          - column: decisions.outcome
+            go_type: payoutreview/internal/domain.DecisionOutcome
+          - column: audit_events.action
+            go_type: payoutreview/internal/domain.AuditAction
+          - column: provider_events.outcome
+            go_type: payoutreview/internal/domain.ProviderEventOutcome
+          - column: reconciliation_findings.kind
+            go_type: payoutreview/internal/domain.FindingKind
+          - column: reconciliation_findings.status_at_detection
+            go_type: payoutreview/internal/domain.WithdrawalStatus

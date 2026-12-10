@@ -1,0 +1,34 @@
+# The payout review API, with the demo console. Deploy from the repo root:
+#   fly deploy --config deploy/fly/api.toml
+# Secrets (fly secrets set): DATABASE_URL, TOKEN_SECRET, PROVIDER_WEBHOOK_SECRET.
+app = "payout-review-b020-api"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../Dockerfile" # Relative to this file; the build context is the repo root.
+
+[deploy]
+  release_command = "migrate" # Applies migrations once per deploy, before new machines start.
+
+[env]
+  ADDR = ":8000"
+  # The console is public and can act as any user. Synthetic data only.
+  DEMO_MODE = "1"
+  DEMO_GENERATOR_URL = "http://payout-review-b020-generator.internal:8001"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off" # The generator reaches it privately, which wouldn't wake a stopped machine.
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "15s"
+    timeout = "2s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

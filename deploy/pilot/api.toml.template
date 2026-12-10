@@ -1,0 +1,47 @@
+# One operator's pilot: its own app, its own managed database, its own secrets. Nothing is shared
+# with the demo or with any other operator. Written by deploy/pilot/create-pilot.sh; don't edit the
+# generated copy by hand, change this template and re-run the script.
+app = "__APP__"
+primary_region = "__REGION__"
+
+[build]
+  dockerfile = "../../Dockerfile"
+
+[deploy]
+  release_command = "migrate"
+
+[env]
+  ADDR = ":8000"
+  # A pilot: the demo console (which mints tokens for anyone) is refused at startup, and people
+  # sign in with a password and an authenticator code.
+  DEPLOYMENT = "pilot"
+  # The audit history, hash-chained, to the write-once volume below.
+  AUDIT_EXPORT_DIR = "/audit"
+  # Partners start safe without any setting here: on a pilot, a person applies approved account
+  # actions in the operator's admin (OPERATOR_ADMIN=manual), and documents and messages are off
+  # (KYC_VENDOR=off, HELPDESK=off) until the operator's own vendors are connected. Simulators are
+  # refused. Write-backs are switched on with secrets, never here, once admincheck passes:
+  # OPERATOR_ADMIN=http, OPERATOR_ADMIN_URL, OPERATOR_ADMIN_TOKEN. See
+  # the integration checklist.
+
+[mounts]
+  source = "audit"
+  destination = "/audit"
+  snapshot_retention = 60
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off" # Workers (write-backs, documents, audit export) run in the app.
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "15s"
+    timeout = "2s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "1gb"

@@ -1,0 +1,145 @@
+/* The design tokens: every colour, radius and font the app uses is defined here and nowhere
+   else. Components use the Tailwind names below (bg-card, text-attention-ink, rounded-xl…);
+   `npm run lint:tokens` fails on any colour or arbitrary value written outside this file. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme inline {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    /* The landing page only: a serif for headlines and a mono for labels, like a printed case file. */
+    --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --color-paper: var(--paper);
+    --color-paper-deep: var(--paper-deep);
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-rule: var(--rule);
+    --color-stamp: var(--stamp);
+    --color-stamp-soft: var(--stamp-soft);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--foreground);
+    --color-popover: var(--card);
+    --color-popover-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--muted);
+    --color-secondary-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-subtle: var(--subtle);
+    --color-accent: var(--brand-soft);
+    --color-accent-foreground: var(--brand-ink);
+    /* The brand is ink: navigation and primary actions only. Never a status: decisions stay green, amber, red. */
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-ink: var(--brand-ink);
+    --color-tint: var(--tint);              /* The sidebar, stat cards and the procedure card: a shade under paper. */
+    --color-link: var(--brand-ink);
+    --color-destructive: var(--danger);
+    --color-border: var(--border);
+    --color-input: var(--border);
+    --color-ring: var(--ring);
+
+    /* Meaning colours: green = done or clear, amber = needs a person, red = blocked or failed. */
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-success-ink: var(--success-ink);
+    --color-attention: var(--attention);
+    --color-attention-soft: var(--attention-soft);
+    --color-attention-ink: var(--attention-ink);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-ink: var(--danger-ink);
+
+    /* 6 px for controls, 8 px for cards: squarer, like paper. Spacing is Tailwind's 4 px scale, unchanged. */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.375rem;
+    --radius-xl: 0.5rem;
+    --radius-2xl: 0.5rem;
+}
+
+:root {
+    /* Paper and ink, shared with the landing page. The brand is ink itself: no hue that could be
+       mistaken for a status, so green, amber and red keep their meanings. */
+    --background: oklch(0.972 0.012 85);    /* Warm paper. */
+    --card: oklch(0.993 0.004 85);          /* Cards: a sheet lighter than the desk. */
+    --foreground: oklch(0.22 0.02 60);      /* Ink. */
+    --muted-foreground: oklch(0.45 0.02 65); /* Secondary text; AA on card and paper. */
+    --subtle: oklch(0.6 0.018 70);          /* Tertiary text and icons; never body copy. */
+    --muted: oklch(0.945 0.016 82);         /* Hover rows, quiet fills. */
+    --border: oklch(0.875 0.02 78);         /* 1 px rules. */
+    --primary: oklch(0.22 0.02 60);         /* Primary buttons: solid ink. */
+    --primary-foreground: oklch(0.972 0.012 85);
+    --ring: oklch(0.52 0.17 33);            /* Focus rings: the stamp colour, the one accent. */
+    --brand: oklch(0.22 0.02 60);
+    --brand-soft: oklch(0.925 0.022 80);    /* Active nav fill: a deeper paper. */
+    --brand-ink: oklch(0.22 0.02 60);
+    --tint: oklch(0.96 0.016 84);
+
+    --success: oklch(0.5 0.09 150);         /* Muted forest green: clear, approve, done. */
+    --success-soft: oklch(0.945 0.035 145);
+    --success-ink: oklch(0.38 0.08 150);
+    --attention: oklch(0.74 0.13 75);       /* Amber: a person is needed. */
+    --attention-soft: oklch(0.95 0.05 85);
+    --attention-ink: oklch(0.43 0.09 65);
+    --danger: oklch(0.52 0.15 25);          /* Muted red: blocked or failed. */
+    --danger-soft: oklch(0.945 0.03 25);
+    --danger-ink: oklch(0.44 0.13 25);
+
+    --radius: 0.5rem;
+
+    /* The landing page's paper and ink. Vermilion is the one accent: the reviewer's stamp. */
+    --paper: oklch(0.972 0.012 85);
+    --paper-deep: oklch(0.94 0.018 82);
+    --ink: oklch(0.22 0.02 60);
+    --ink-soft: oklch(0.45 0.02 65);     /* Body copy on paper; AA. */
+    --rule: oklch(0.84 0.02 75);
+    --stamp: oklch(0.52 0.17 33);         /* AA on paper for text and as a fill under paper-coloured text. */
+    --stamp-soft: oklch(0.93 0.04 40);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    html {
+        @apply font-sans antialiased;
+        background-color: var(--background);
+    }
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: "cv11", "tnum"; /* Tabular numbers, so amounts line up in tables. */
+        min-height: 100vh;
+    }
+    /* Page titles in the serif; everything you read at work stays in Inter. */
+    h1 {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
+}
+
+
+/* The landing page's own body class. */
+body.landing {
+    background: var(--paper);
+    font-feature-settings: "ss01";
+}
+/* Faint ledger lines behind the hero, like a printed form. */
+.bg-ledger {
+    background-image: linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+    background-size: 100% 2rem;
+}
+/* The active nav item: an ink bar on its left edge, like a tab in a file folder. */
+.shadow-inset-ink {
+    box-shadow: inset 3px 0 0 var(--foreground);
+}
+

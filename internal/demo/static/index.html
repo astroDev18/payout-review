@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payout Review · Live demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Payout Review</h1>
+        <p class="sub">Live demo against the running API</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#scoreboard" data-tab="scoreboard">Scoreboard</a>
+      <a href="#desk" data-tab="desk">Review desk</a>
+      <a href="#audiences" data-tab="audiences">Who sees what</a>
+      <a href="#audit" data-tab="audit">Audit &amp; provider</a>
+      <a href="#ops" data-tab="ops">Ops</a>
+    </nav>
+    <div class="batchbar"><span id="batch-label">No batch</span>
+      <button id="load-batch" class="btn load" type="button" title="Ask the generator for a fresh random batch">Load new data</button></div>
+    <label class="reveal" title="Shows which fault each withdrawal was built to test. Off by default, because a real queue has no answers.">
+      <input type="checkbox" id="reveal"> Reveal planted scenarios
+    </label>
+    <button id="log-toggle" class="log-toggle" type="button">API calls <span id="log-count">0</span></button>
+  </header>
+  <div class="synthetic-banner" role="note">
+    <b>Design demo on synthetic data.</b> Every customer, deposit and withdrawal was generated at random by a
+    separate service; the payout service never sees the answers. It proves the workflow works, not that it fits any operator.
+  </div>
+
+  <div class="layout">
+    <main id="main"></main>
+    <aside id="log" class="log" hidden>
+      <div class="log-head">
+        <h2>Every API call this page made</h2>
+        <button id="log-clear" type="button" class="link">Clear</button>
+      </div>
+      <p class="muted small">Nothing on this page is decided in the browser. Each panel is one of these calls.</p>
+      <ol id="log-list"></ol>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

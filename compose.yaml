@@ -1,0 +1,102 @@
+# Local demo only: the password and secrets below are synthetic placeholders.
+# Ports 5434 and 8090 leave the usual 5432/8000/8080 free for other local stacks.
+x-secrets: &secrets
+  TOKEN_SECRET: local-demo-signing-secret-not-for-production
+  PROVIDER_WEBHOOK_SECRET: local-demo-provider-secret-not-for-production
+
+# migrate runs as the schema owner and creates the app login; everything else connects as that
+# login, which can't edit or delete history (migration 00004).
+x-owner-database: &owner-database
+  DATABASE_URL: postgres://payout_review:local-only-password@db:5432/payout_review?sslmode=disable
+  APP_DATABASE_USER: payout_review_api
+  APP_DATABASE_PASSWORD: local-only-app-password
+
+x-database: &database
+  DATABASE_URL: postgres://payout_review_api:local-only-app-password@db:5432/payout_review?sslmode=disable
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: payout_review
+      POSTGRES_PASSWORD: local-only-password
+      POSTGRES_DB: payout_review
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "payout_review"]
+      interval: 2s
+      retries: 15
+
+  migrate:
+    build: .
+    command: ["migrate"]
+    environment: *owner-database
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build:
+      context: .
+      args:
+        GO_TAGS: ${GO_TAGS:-}
+    environment:
+      <<: [*database, *secrets]
+      # The audit history, hash-chained, to write-once files; `auditcheck` verifies it.
+      AUDIT_EXPORT_DIR: /audit
+      # Only honoured by a GO_TAGS=mutation build: the eval's deliberate breaks.
+      EVAL_MUTATION: ${EVAL_MUTATION:-}
+      # The /demo/ console mints tokens for anyone. Local demo stacks only, never production.
+      DEMO_MODE: "1"
+      DEMO_GENERATOR_URL: http://generator:8001
+      # Optional, from the gitignored .env: drafts summaries of unknown processor statuses.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+    ports:
+      - "8090:8000"
+    volumes:
+      - audit:/audit
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Generates random labelled batches and sends them through the API. Only it knows the labels.
+  # It starts with one batch; the console's "Load new data" button asks it for another.
+  # No database access: like an operator, it reaches the service only through the API.
+  generator:
+    build: tools/synthetic
+    environment:
+      <<: *secrets
+      API_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+
+  # `docker compose run --rm batch` scores one fresh random batch; exits 1 on a false approval.
+  batch:
+    build: tools/synthetic
+    command: ["synthetic.batch", "--strict"]
+    profiles: [jobs]
+    environment:
+      <<: *secrets
+      API_URL: http://api:8000
+
+  # `docker compose run --rm reconcile` is the scheduled job, run by hand.
+  reconcile:
+    build: .
+    command: ["reconcile"]
+    profiles: [jobs]
+    environment: *database
+
+  # `docker compose run --rm auditcheck` verifies the exported audit history against the database.
+  auditcheck:
+    build: .
+    command: ["auditcheck"]
+    profiles: [jobs]
+    environment:
+      <<: *database
+      AUDIT_EXPORT_DIR: /audit
+    volumes:
+      - audit:/audit:ro
+
+volumes:
+  audit:

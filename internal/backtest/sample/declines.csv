@@ -1,0 +1,27 @@
+merchant_reference,customer_id,amount,decline_reason
+sample-c017-dep-1,sample-c017,$531.05,13.1 not received
+sample-c054-dep-3,sample-c054,$144.96,13.1 not received
+sample-c046-dep-4,sample-c046,"$1,030.12",R02 account closed
+sample-c005-dep-1,sample-c005,$265.68,10.4 fraud
+sample-c048-dep-2,sample-c048,$254.15,13.1 not received
+sample-c027-dep-1,sample-c027,$104.16,10.4 fraud
+sample-c022-dep-1,sample-c022,$214.02,R02 account closed
+sample-c042-dep-2,sample-c042,$321.47,13.1 not received
+sample-c014-dep-1,sample-c014,$147.25,10.4 fraud
+sample-c032-dep-3,sample-c032,"$4,244.70",R02 account closed
+sample-c015-dep-2,sample-c015,$356.50,R01 insufficient funds
+sample-c037-dep-5,sample-c037,$395.07,R02 account closed
+sample-c043-dep-2,sample-c043,$236.64,10.4 fraud
+sample-c042-dep-1,sample-c042,$279.31,R02 account closed
+sample-c057-dep-4,sample-c057,"$2,504.39",13.1 not received
+sample-ext-1,,$475.00,R01 insufficient funds
+sample-c004-dep-3,sample-c004,$150.62,R01 insufficient funds
+sample-c014-dep-1,sample-c014,$147.25,10.4 fraud
+sample-c023-dep-2,sample-c023,$221.63,R02 account closed
+sample-c019-dep-3,sample-c019,$104.00,R01 insufficient funds
+sample-c048-dep-4,sample-c048,$713.72,13.1 not received
+sample-c036-dep-2,sample-c036,$129.48,R02 account closed
+sample-c011-dep-3,sample-c011,$193.72,13.1 not received
+sample-c009-dep-4,sample-c009,$131.32,10.4 fraud
+sample-ext-2,,$16.00,R01 insufficient funds
+sample-c040-dep-3,sample-c040,$159.22,13.1 not received

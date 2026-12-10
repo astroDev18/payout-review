@@ -1,0 +1,14 @@
+# The synthetic-data generator. Deploy with tools/synthetic as the build context:
+#   fly deploy tools/synthetic --config deploy/fly/generator.toml
+# Secrets (fly secrets set): TOKEN_SECRET, PROVIDER_WEBHOOK_SECRET. No database access.
+# No public service: only the API reaches it, over Fly's private network.
+app = "payout-review-b020-generator"
+primary_region = "iad"
+
+[env]
+  API_URL = "http://payout-review-b020-api.internal:8000"
+  GENERATOR_HOST = "::" # Fly's private network is IPv6.
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

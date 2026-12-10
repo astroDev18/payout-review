@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+/bin/
+*.test
+coverage.out
+
+# Built UI: produced by `npm run build` in web/, embedded at build time.
+internal/webui/dist/*
+!internal/webui/dist/.gitkeep
+
+.DS_Store

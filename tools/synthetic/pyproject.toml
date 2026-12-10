@@ -1,0 +1,25 @@
+[project]
+name = "payout-synthetic"
+description = "Synthetic data with ground-truth labels, and the eval that measures the service."
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "pyjwt>=2.15.1",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S"]
+ignore = ["S311"]  # Seeded randomness for synthetic data, not for security.
+
+[tool.mypy]
+strict = true

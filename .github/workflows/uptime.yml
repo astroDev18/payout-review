@@ -1,0 +1,44 @@
+# Every 10 minutes: each deployment's /health (the app and its database) and /health/workers (no
+# background loop stuck). A failure fails the run, which GitHub emails to the workflow's owner, and
+# posts to PAGER_WEBHOOK_URL when that secret is set.
+#
+# Repository variable UPTIME_URLS: base URLs, space-separated, e.g.
+#   https://payout-review-b020-api.fly.dev https://pilot-acme-api.fly.dev
+# GitHub can run scheduled jobs late at busy times: use this alongside an outside uptime service
+# for a pilot, not instead of one.
+name: uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: vars.UPTIME_URLS != ''
+    env:
+      PAGER_WEBHOOK_URL: ${{ secrets.PAGER_WEBHOOK_URL }}
+    steps:
+      - name: Check every deployment
+        env:
+          URLS: ${{ vars.UPTIME_URLS }}
+        run: |
+          failed=""
+          for base in $URLS; do
+            for path in /health /health/workers; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --retry 2 --retry-delay 5 "$base$path" || echo 000)
+              echo "$base$path -> $code"
+              [ "$code" = "200" ] || failed="$failed $base$path($code)"
+            done
+          done
+          echo "failed=$failed" >> "$GITHUB_ENV"
+          [ -z "$failed" ]
+      - name: Page
+        if: failure() && env.PAGER_WEBHOOK_URL != ''
+        run: |
+          body=$(jq -n --arg text "Payout review down:${failed}" '{text: $text}')
+          curl -s -X POST -H 'Content-Type: application/json' --data "$body" "$PAGER_WEBHOOK_URL"

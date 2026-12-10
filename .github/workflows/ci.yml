@@ -1,0 +1,94 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  # No secret is ever committed: gitleaks over the whole tree, with .gitleaks.toml's narrow allowlist.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --config /repo/.gitleaks.toml --redact
+
+  go:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432
+      SQLC_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/sqlc_vet?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - run: go test -race ./...
+      # The generated query code matches the SQL, and every query prepares on the real schema.
+      - run: go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+      - run: sqlc diff
+      - run: |
+          PGPASSWORD=ci createdb -h 127.0.0.1 -U ci sqlc_vet
+          DATABASE_URL=$SQLC_DATABASE_URL go run ./cmd/migrate
+          sqlc vet
+
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: tools/synthetic }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy synthetic
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: web }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      # The generated API types match the contract; then tokens only, types, build.
+      - run: npm run api:types && git diff --exit-code src/api/schema.ts
+      - run: npm run build
+
+  # The whole stack from a clean build, then ten fresh random batches covering every case type
+  # through the public API: zero false approvals, zero account actions without approval, every
+  # label matched. A failure prints the seed to replay it. Then the exported audit history is
+  # checked against the database.
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait db api
+      - run: docker compose run --rm batch synthetic.batch --batches 10 --strict
+      # The audit export runs every minute, a minute behind; wait for it, then verify the chain.
+      - run: sleep 130 && docker compose --profile jobs run --rm auditcheck
+      # Every screen at two widths, with zero serious accessibility issues, and a real decision by keyboard.
+      - run: cd web && npm ci && npx playwright test
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: screenshots, path: web/screenshots }
+      - if: failure()
+        run: docker compose logs
+
+  # Each deliberate break, built in with -tags mutation and switched on alone, must make the eval
+  # fail in the family that guards it. A break the eval doesn't notice fails this job.
+  mutations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait db api
+      - run: ./tools/eval-mutations.sh

@@ -1,0 +1,20 @@
+# Secret scan (CI: the "secrets" job). Extends gitleaks' default rules; the allowlist covers only
+# generated folders and the synthetic, local-only placeholders that are documented as such.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated files and documented local-only placeholders"
+paths = [
+  '''node_modules/''',
+  '''\.venv/''',
+  '''internal/webui/dist/''',
+  '''web/screenshots/''',
+  '''web/test-results/''',
+]
+regexes = [
+  '''local-demo-signing-secret-not-for-production''',
+  '''local-demo-provider-secret-not-for-production''',
+  '''local-only-(app-)?password''',
+  '''test-only-app-password''',
+]
